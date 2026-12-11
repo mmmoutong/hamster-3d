@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>仓鼠团子 3D 模型</title>
+<meta name="claude:search" content="一只大腮帮子羊毛毡仓鼠的可交互 3D 模型：棉花糖一样的白色腮帮子和口鼻、焦糖色圆头、竖长眼睛、八字小胡子、粉色腮红，可穿或脱深灰背带裤。可以拖动旋转、切换待机、蹦跳、走路动作和张嘴表情，调节腮帮子鼓度与绒毛长度，戳脸颊会弹一下，并能导出 GLB 模型和 PNG 截图。暖色展台风格，类似 3D 角色转台预览。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+<style>
+/* VOICE 俏皮的角色展示，轻松但做工精细
+   IDEA 毛绒玩具店的转台展柜加 3D 软件的属性面板：暖色墙面、木质圆台，玩偶站在正中
+   PICTURE 实时渲染的绒毛仓鼠占满左侧展台，可旋转、可戳、会动
+   COLOUR 蜂蜜色墙面为底，奶白与焦糖米是主角，背带裤灰蓝做按钮强调，腮红粉点缀
+   TYPE 站酷快乐体做标题，苹方/思源黑体做正文
+   LAYOUT 宽屏：左侧展台（标题在左上角），右侧 330px 属性面板；窄屏：标题、展台、控制、资料依次堆叠 */
+:root{color-scheme:light dark;--wall1:light-dark(#fcecd2,#2a201b);--wall2:light-dark(#f2cf9f,#1a1411);--ink:light-dark(#3b2a20,#f6e9da);--soft:light-dark(#7a5d48,#c9b29d);--panel:light-dark(#fffaf3,#231b17);--line:light-dark(#ecd6b8,#45362c);--acc:light-dark(#3d4450,#eadccb);--accInk:light-dark(#fff,#231b17);--btn:light-dark(#fbefdf,#33271f);--plate:light-dark(#e2b585,#5a4232);--blush:#f6aeb0}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--panel);color:var(--ink);font:16px/1.55 "PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 340px;height:100%;min-height:620px}
+.stage{position:relative;background:linear-gradient(180deg,var(--wall1) 0%,var(--wall2) 100%);overflow:hidden}
+.view{position:absolute;inset:0}
+#view{display:block;width:100%;height:100%;touch-action:none;cursor:grab;outline:none}
+#view:active{cursor:grabbing}
+.load{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:var(--soft);font-size:17px;pointer-events:none}
+.hd{position:absolute;z-index:2;top:clamp(18px,3vw,36px);left:max(16px,3.5vw);right:16px;pointer-events:none}
+h1{font:400 clamp(34px,4vw,50px)/1.05 "ZCOOL KuaiLe","PingFang SC",system-ui,sans-serif;margin:0 0 8px;text-wrap:balance}
+.hd p{margin:0;color:var(--soft);font-size:16px;max-width:24em}
+.panel{border-left:1px solid var(--line);padding:24px 22px;overflow-y:auto;display:flex;flex-direction:column;gap:18px}
+.grp{display:flex;flex-direction:column;gap:7px}
+.lab{font-size:14px;color:var(--soft);display:flex;justify-content:space-between;gap:8px}
+.lab output{font-variant-numeric:tabular-nums;color:var(--ink)}
+.seg{display:flex;background:var(--btn);border:1px solid var(--line);border-radius:14px;padding:3px;gap:2px}
+.seg button{flex:1}
+button{font:inherit;font-size:15px;color:var(--ink);background:transparent;border:0;border-radius:11px;min-height:40px;padding:0 10px;cursor:pointer;white-space:nowrap}
+button:hover{background:color-mix(in srgb,var(--line) 60%,transparent)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button[aria-pressed=true]{background:var(--acc);color:var(--accInk)}
+.solo{flex:1;background:var(--btn);border:1px solid var(--line);border-radius:14px;min-height:46px}
+.row{display:flex;gap:8px}
+.views{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:6px}
+.views .seg{grid-column:1/5}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:8px;background:linear-gradient(90deg,var(--blush),var(--acc))}
+input[type=range]::-moz-range-track{height:8px;border-radius:8px;background:linear-gradient(90deg,var(--blush),var(--acc))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-8px;border-radius:50%;background:#fffaf3;border:2px solid var(--acc);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fffaf3;border:2px solid var(--acc)}
+hr{border:0;border-top:1px solid var(--line);margin:2px 0;width:100%}
+h2{font-size:15px;font-weight:600;margin:0}
+.sw{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px;font-size:13px;line-height:1.3}
+.sw i{display:block;height:30px;border-radius:9px;border:1px solid rgba(0,0,0,.1);margin-bottom:5px}
+.sw code{display:block;font:12px/1.3 ui-monospace,Menlo,monospace;color:var(--soft)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}
+.stats div{background:var(--btn);border-radius:12px;padding:8px 12px}
+.stats dt{font-size:13px;color:var(--soft)}
+.stats dd{margin:0;font-size:19px;font-weight:600;font-variant-numeric:tabular-nums}
+.msg{min-height:1.4em;margin:0;font-size:14px;color:var(--soft)}
+@media (max-width:900px){
+.app{display:block;height:auto;min-height:0}
+.stage{display:flex;flex-direction:column}
+.hd{position:static;padding:20px 16px 0}
+.view{position:relative;inset:auto;height:min(56svh,520px);min-height:320px}
+.panel{border-left:0;border-top:1px solid var(--line);padding:20px 16px 28px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px;overflow:visible}
+.panel hr{display:none}
+.wide2{grid-column:1/-1}
+}
+@media (max-width:600px){.panel{grid-template-columns:minmax(0,1fr)}.wide2{grid-column:auto}}
+</style>
+</head>
+<body>
+<main class="app">
+  <section class="stage" aria-label="仓鼠 3D 模型预览">
+    <header class="hd">
+      <h1>仓鼠团子 3D 模型</h1>
+      <p>拖动旋转，滚轮或双指缩放，点一下脸颊戳戳它。</p>
+    </header>
+    <div class="view" id="stage">
+      <canvas id="view" tabindex="0"></canvas>
+      <p class="load" id="load">正在搭建仓鼠…</p>
+    </div>
+  </section>
+
+  <aside class="panel" aria-label="模型控制">
+    <div class="grp">
+      <span class="lab">动作</span>
+      <div class="seg" id="act">
+        <button data-v="idle" aria-pressed="true">待机</button>
+        <button data-v="hop" aria-pressed="false">蹦跳</button>
+        <button data-v="walk" aria-pressed="false">走路</button>
+      </div>
+    </div>
+    <div class="grp">
+      <span class="lab">嘴巴</span>
+      <div class="seg" id="mouth">
+        <button data-v="smile" aria-pressed="true">胡子嘴</button>
+        <button data-v="open" aria-pressed="false">张嘴笑</button>
+      </div>
+    </div>
+    <div class="grp">
+      <span class="lab">穿搭</span>
+      <div class="seg" id="outfit">
+        <button data-v="on" aria-pressed="true">背带裤</button>
+        <button data-v="off" aria-pressed="false">不穿</button>
+      </div>
+    </div>
+    <div class="grp">
+      <span class="lab">视角</span>
+      <div class="views">
+        <div class="seg" id="views">
+          <button data-v="0">正面</button>
+          <button data-v="0.65">斜侧</button>
+          <button data-v="1.5708">侧面</button>
+          <button data-v="3.1416">背面</button>
+        </div>
+        <button class="solo" id="spin" aria-pressed="false">转台</button>
+      </div>
+    </div>
+    <label class="grp"><span class="lab">腮帮子鼓度 <output id="cheekOut">100%</output></span>
+      <input type="range" id="cheek" min="70" max="130" value="100" step="1"></label>
+    <label class="grp"><span class="lab">绒毛长度 <output id="furOut">100%</output></span>
+      <input type="range" id="fur" min="0" max="200" value="100" step="5"></label>
+    <div class="grp" id="exportGrp">
+      <span class="lab">导出</span>
+      <div class="row">
+        <button class="solo" id="dlGlb">GLB 模型</button>
+        <button class="solo" id="dlPng">PNG 截图</button>
+      </div>
+      <p class="msg" id="msg" role="status"></p>
+    </div>
+    <hr>
+    <div class="grp wide2">
+      <h2>色板</h2>
+      <ul class="sw" id="swatches"></ul>
+    </div>
+    <div class="grp wide2">
+      <h2>模型数据</h2>
+      <dl class="stats">
+        <div><dt>网格部件</dt><dd id="stParts">–</dd></div>
+        <div><dt>三角面</dt><dd id="stT">–</dd></div>
+        <div><dt>顶点</dt><dd id="stV">–</dd></div>
+        <div><dt>绒毛壳层</dt><dd id="stS">–</dd></div>
+      </dl>
+    </div>
+  </aside>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/exporters/GLTFExporter.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="hamster.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const load = $('#load'), msg = $('#msg');
+if (!window.THREE || !window.HamsterModel) { load.textContent = '3D 引擎没能加载，请刷新重试。'; throw new Error('three missing'); }
+
+const HM = HamsterModel(THREE);
+const SWATCHES = [
+  ['white', '奶白羊毛毡'], ['tan', '焦糖米头'], ['blush', '腮红'],
+  ['feature', '眼鼻胡子'], ['tongue', '张嘴粉'], ['overall', '背带裤']
+];
+const hex = n => '#' + n.toString(16).padStart(6, '0').toUpperCase();
+$('#swatches').innerHTML = SWATCHES.map(([k, name]) => `<li><i style="background:${hex(HM.COLORS[k])}"></i>${name}<code>${hex(HM.COLORS[k])}</code></li>`).join('');
+
+const stage = $('#stage'), canvas = $('#view');
+const touch = matchMedia('(pointer: coarse)').matches;
+const SHELLS = touch ? 16 : 24;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); }
+catch (e) { load.textContent = '这个浏览器不支持 WebGL，无法显示 3D 模型。'; throw e; }
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+renderer.setClearColor(0x000000, 0);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 60);
+camera.position.set(0.1, 1.72, 6.0);
+const controls = new THREE.OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.enablePan = false;
+controls.minDistance = 3; controls.maxDistance = 12; controls.maxPolarAngle = 1.62;
+controls.autoRotateSpeed = 1.6;
+
+const LIGHT = new THREE.Vector3(-0.45, 0.8, 0.6).normalize();
+scene.add(new THREE.HemisphereLight(0xfff6ea, 0xd2b08a, 0.95));
+const sun = new THREE.DirectionalLight(0xffffff, 0.7); sun.position.copy(LIGHT).multiplyScalar(6); scene.add(sun);
+
+const U = {
+  uLen: { value: 0.05 }, uShells: { value: SHELLS }, uDroop: { value: 0.3 }, uDensity: { value: 520 },
+  uLight: { value: LIGHT }, uSky: { value: new THREE.Color(1.04, 1.02, 1.0) }, uGround: { value: new THREE.Color(0.68, 0.54, 0.46) },
+  uSheen: { value: new THREE.Color(1, 0.97, 0.95) }, uOutfit: { value: 1 }, uCheek: { value: new THREE.Vector2(0, 0) }, uRimK: { value: 0.6 }
+};
+const furMat = (shell, body) => new THREE.ShaderMaterial({
+  uniforms: Object.assign({}, U, { uShell: { value: shell }, uBody: { value: body }, uCheekOn: { value: body ? 0 : 1 } }),
+  vertexShader: HM.FUR_VERT, fragmentShader: HM.FUR_FRAG(), vertexColors: true,
+  transparent: shell === 1, depthWrite: shell !== 1
+});
+const MAT = { base: furMat(0, 0), shell: furMat(1, 0), bodyBase: furMat(0, 1), bodyShell: furMat(1, 1) };
+const fabric = new THREE.ShaderMaterial({
+  uniforms: Object.assign({}, U, { uShell: { value: 0 }, uColor: { value: new THREE.Color(HM.COLORS.overall) } }),
+  vertexShader: HM.FABRIC_VERT, fragmentShader: HM.FABRIC_FRAG(), vertexColors: true
+});
+
+// 木质展台 + 柔和投影
+const plateMat = new THREE.MeshStandardMaterial({ color: 0xe2b585, roughness: 0.75 });
+const plate = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 1.62, 0.12, 96), plateMat);
+plate.position.y = -0.06; scene.add(plate);
+const sc = document.createElement('canvas'); sc.width = sc.height = 128;
+{ const g = sc.getContext('2d'), gr = g.createRadialGradient(64, 64, 4, 64, 64, 64);
+  gr.addColorStop(0, 'rgba(60,35,20,.55)'); gr.addColorStop(.55, 'rgba(60,35,20,.22)'); gr.addColorStop(1, 'rgba(60,35,20,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128); }
+const shadow = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.9), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false }));
+shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.002; scene.add(shadow);
+
+const S = { action: 'idle', mouth: 'smile', outfit: true, cheek: 1, fur: 1, actT: 0 };
+let model = null, shells = [], picks = [];
+
+function attach(m) {
+  shells = []; picks = [];
+  for (const f of m.furry) {
+    const base = new THREE.Mesh(f.geometry, f.body ? MAT.bodyBase : MAT.base);
+    const sh = new THREE.InstancedMesh(f.geometry, f.body ? MAT.bodyShell : MAT.shell, SHELLS);
+    sh.frustumCulled = false; sh.raycast = () => {}; sh.visible = S.fur > 0; sh.renderOrder = 2;
+    base.name = f.name;
+    f.parent.add(base, sh); shells.push(sh); picks.push(base);
+  }
+  m.overall.material = fabric;
+  m.rest = {
+    neck: m.head.position.y,
+    arms: m.arms.map(a => a.rotation.clone()), feet: m.feet.map(f => f.position.clone()),
+    ears: m.ears.map(e => e.rotation.clone())
+  };
+}
+
+function rebuild(quality) {
+  const next = HM.build({ cheek: S.cheek, quality, outfit: S.outfit });
+  U.uOutfit.value = S.outfit ? 1 : 0;
+  attach(next);
+  if (model) { scene.remove(model.root); model.dispose(); }
+  model = next; scene.add(model.root);
+  let v = 0, t = 0, parts = 0;
+  model.root.traverse(o => {
+    if (!o.isMesh || o.isInstancedMesh || !o.visible) return;
+    parts++; v += o.geometry.attributes.position.count;
+    t += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3;
+  });
+  $('#stParts').textContent = parts;
+  $('#stV').textContent = v.toLocaleString('zh-CN');
+  $('#stT').textContent = Math.round(t).toLocaleString('zh-CN');
+  $('#stS').textContent = S.fur > 0 ? SHELLS + ' 层' : '关闭';
+}
+
+// ---------- 相机取景 ----------
+const wide = () => innerWidth > 900;
+const sph = new THREE.Spherical();
+let tween = null;
+function fit() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  if (!w || !h) return;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+  const t15 = Math.tan(THREE.MathUtils.degToRad(15));
+  const top = wide() ? 1.78 : 1.32;
+  const d = Math.max(top / t15, 1.5 / (t15 * camera.aspect));
+  const ty = wide() ? 0.98 : 1.0;
+  controls.target.set(0, ty, 0);
+  sph.setFromVector3(camera.position.clone().sub(controls.target));
+  sph.radius = d;
+  camera.position.setFromSpherical(sph).add(controls.target);
+  controls.update();
+}
+const ro = new ResizeObserver(fit); ro.observe(stage);
+
+function goView(theta) {
+  sph.setFromVector3(camera.position.clone().sub(controls.target));
+  let d = theta - sph.theta;
+  d = Math.atan2(Math.sin(d), Math.cos(d));
+  tween = { a: sph.theta, b: sph.theta + d, pa: sph.phi, pb: 1.42, r: sph.radius, t: 0 };
+}
+
+// ---------- 动画 ----------
+const spring = { s: 0, v: 0 }, cheekS = { l: 0, lv: 0, p: 0, pv: 0 };
+let blinkAt = 2, blink = 0;
+function pose(t, dt) {
+  const m = model, r = m.rest;
+  m.root.position.set(0, 0, 0); m.root.rotation.set(0, 0, 0); m.root.scale.set(1, 1, 1);
+  m.body.scale.set(1, 1, 1); m.body.position.set(0, 0, 0);
+  m.head.position.set(0, r.neck, 0); m.head.rotation.set(0, 0, 0);
+  m.arms.forEach((a, i) => a.rotation.copy(r.arms[i]));
+  m.feet.forEach((f, i) => { f.rotation.set(0, 0, 0); f.position.copy(r.feet[i]); });
+  m.ears.forEach((e, i) => e.rotation.copy(r.ears[i]));
+  let open = S.mouth === 'open', lift = 0, squint = 1, hs = 1, ckL = 0, ckP = 0;
+  const at = S.actT;
+
+  if (S.action === 'idle' || reduce) {
+    const b = Math.sin(t * 1.9);
+    m.body.scale.set(1 + 0.012 * b, 1 + 0.02 * b, 1 + 0.012 * b);
+    m.head.position.y = r.neck + 0.014 * b;
+    m.head.rotation.z = Math.sin(t * 0.7) * 0.045;
+    m.head.rotation.x = Math.sin(t * 0.53) * 0.03;
+    const tw = Math.pow(Math.max(0, Math.sin(t * 1.3)), 24);
+    m.ears[0].rotation.z = r.ears[0].z + tw * 0.28;
+    m.ears[1].rotation.z = r.ears[1].z - Math.pow(Math.max(0, Math.sin(t * 1.3 - 0.4)), 24) * 0.28;
+  } else if (S.action === 'hop') {
+    const P = 0.95, air = 0.7, p = (at % P) / P;
+    let sq;
+    if (p < air) { const q = p / air; lift = 0.32 * 4 * q * (1 - q); sq = -0.07 * Math.sin(Math.PI * q); }
+    else { const q = (p - air) / (1 - air); sq = 0.16 * Math.sin(Math.PI * q); }
+    const up = p < air ? Math.sin(Math.PI * p / air) : 0;
+    m.root.position.y = lift;
+    m.root.scale.set(1 + sq * 0.55, 1 - sq, 1 + sq * 0.55);
+    // 空中姿势（对照图 2）：头微微后仰，身体从上往下收短，小腿蜷起，小手垂着
+    m.arms.forEach((a, i) => { const s = i ? 1 : -1; a.rotation.x = r.arms[i].x - 0.15 * up; a.rotation.z = r.arms[i].z + s * 0.12 * up; });
+    m.feet.forEach(f => { f.rotation.x = -0.9 * up; });
+    m.head.rotation.x = -0.12 * up;
+    const tuck = 1 - 0.22 * up;
+    m.body.scale.y = tuck; m.body.position.y = 0.97 * (1 - tuck);
+    const vel = p < air ? Math.cos(Math.PI * p / air) : 0;
+    m.ears.forEach((e, i) => { e.rotation.z = r.ears[i].z + (i ? -1 : 1) * 0.22 * vel; });
+    open = open || p < air;
+    if (p < air) squint = 0.82; // 跳起来时笑眯眼，和图 2 一样
+    ckL = 0.14 * up; // 软腮帮子在空中往上甩（图 2 的脸颊比站着时高）
+  } else if (S.action === 'walk') {
+    // 步态（对照图 4）：步子迈到最大（|sn|=1）时双脚着地、身子往下一蹲、头被拉长并微微转向、腮帮子鼓起；
+    // 抬脚和左右晃在两步之间（|cs|=1）
+    const w = at * Math.PI * 2 * 1.4, sn = Math.sin(w), cs = Math.cos(w), a = Math.abs(sn);
+    const squat = 0.08 * a;
+    m.root.rotation.z = cs * 0.06;
+    m.root.position.y = Math.abs(cs) * 0.035 - squat;
+    m.feet.forEach((f, i) => {
+      const s = i ? -sn : sn, v = i ? -cs : cs;
+      f.rotation.x = -s * 0.5;
+      f.position.y = r.feet[i].y + squat + Math.max(0, v) * 0.05;
+    });
+    m.arms.forEach((a2, i) => { a2.rotation.x = r.arms[i].x + (i ? sn : -sn) * 0.5; });
+    m.head.rotation.z = -cs * 0.05;
+    m.head.rotation.y = -0.0575 * sn;
+    m.head.position.y = r.neck + Math.abs(cs) * 0.01;
+    hs = 1 + 0.06 * a; // 迈步时头被拉长一点
+    ckL = 0.076 * a; ckP = 0.08 * a; // 每一步腮帮子都鼓一下
+  }
+
+  // 腮帮子跟着动作晃，带一点弹性滞后
+  if (S.action === 'walk' && !reduce) { cheekS.l = ckL; cheekS.p = ckP; cheekS.lv = cheekS.pv = 0; } // 走路时跟步子同步
+  else {
+    cheekS.lv += (180 * (ckL - cheekS.l) - 14 * cheekS.lv) * dt; cheekS.l += cheekS.lv * dt;
+    cheekS.pv += (180 * (ckP - cheekS.p) - 14 * cheekS.pv) * dt; cheekS.p += cheekS.pv * dt;
+  }
+  U.uCheek.value.set(cheekS.l, cheekS.p);
+
+  // 戳一下：弹簧挤压腮帮子
+  spring.v += (-220 * spring.s - 10 * spring.v) * dt;
+  spring.s += spring.v * dt;
+  const s = spring.s;
+  const hx = 1 / Math.sqrt(hs);
+  m.head.scale.set(hx * (1 - 0.2 * s), hs * (1 + 0.12 * s), hx * (1 - 0.06 * s));
+
+  // 眨眼，被戳时眯眼
+  blinkAt -= dt;
+  if (blinkAt < 0) { blink = 0.16; blinkAt = 2.4 + Math.random() * 3; }
+  blink = Math.max(0, blink - dt);
+  let ey = blink > 0 ? Math.abs(blink / 0.08 - 1) : 1;
+  ey = Math.min(ey, 1 - Math.min(0.85, Math.max(0, s) * 3));
+  m.eyes.forEach(e => { e.scale.y = Math.max(0.12, ey * squint); });
+
+  m.mouthOpen.visible = open;
+  const k = 1 - lift * 0.55;
+  shadow.scale.set(k, 1, k); shadow.material.opacity = 0.35 + 0.65 * k;
+}
+
+const clock = new THREE.Clock();
+let first = true;
+function frame() {
+  const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+  S.actT += dt;
+  if (tween) {
+    tween.t = Math.min(1, tween.t + dt / 0.7);
+    const e = 1 - Math.pow(1 - tween.t, 3);
+    sph.set(tween.r, tween.pa + (tween.pb - tween.pa) * e, tween.a + (tween.b - tween.a) * e);
+    camera.position.setFromSpherical(sph).add(controls.target);
+    if (tween.t >= 1) tween = null;
+  }
+  controls.update();
+  if (model) pose(t, dt);
+  renderer.render(scene, camera);
+  if (first) { first = false; load.hidden = true; }
+  requestAnimationFrame(frame);
+}
+
+// ---------- 交互 ----------
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+let down = null;
+canvas.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY }; tween = null; });
+canvas.addEventListener('pointerup', e => {
+  if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) return;
+  const b = canvas.getBoundingClientRect();
+  ndc.set((e.clientX - b.left) / b.width * 2 - 1, -(e.clientY - b.top) / b.height * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const hit = ray.intersectObjects(picks, false)[0];
+  if (!hit) return;
+  const local = model.headInner.worldToLocal(hit.point.clone());
+  const cheekHit = hit.object.name === 'Head_Cheeks' && Math.abs(local.x) > 0.4;
+  spring.v += cheekHit ? 9 : 5;
+  msg.textContent = cheekHit ? '戳到腮帮子了！' : '戳了一下。';
+});
+
+function seg(id, key, after) {
+  const box = $(id);
+  box.addEventListener('click', e => {
+    const b = e.target.closest('button[data-v]'); if (!b) return;
+    S[key] = b.dataset.v;
+    box.querySelectorAll('button[data-v]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    if (after) after();
+  });
+}
+seg('#act', 'action', () => { S.actT = 0; });
+seg('#mouth', 'mouth');
+seg('#outfit', 'outfitV', () => { S.outfit = S.outfitV === 'on'; rebuild(touch ? 0.75 : 1); });
+$('#views').addEventListener('click', e => {
+  const b = e.target.closest('button[data-v]'); if (b) goView(parseFloat(b.dataset.v));
+});
+$('#spin').addEventListener('click', e => {
+  controls.autoRotate = !controls.autoRotate;
+  e.currentTarget.setAttribute('aria-pressed', String(controls.autoRotate));
+});
+
+let pending = 0;
+$('#cheek').addEventListener('input', e => {
+  S.cheek = e.target.value / 100;
+  $('#cheekOut').textContent = e.target.value + '%';
+  if (!pending) pending = requestAnimationFrame(() => { pending = 0; rebuild(0.55); });
+});
+$('#cheek').addEventListener('change', () => { cancelAnimationFrame(pending); pending = 0; rebuild(1); });
+$('#fur').addEventListener('input', e => {
+  S.fur = e.target.value / 100;
+  $('#furOut').textContent = e.target.value + '%';
+  U.uLen.value = 0.05 * S.fur;
+  shells.forEach(s => { s.visible = S.fur > 0; });
+  $('#stS').textContent = S.fur > 0 ? SHELLS + ' 层' : '关闭';
+});
+
+// ---------- 主题 ----------
+const probe = document.createElement('i'); probe.hidden = true; document.body.appendChild(probe);
+function theme() {
+  probe.style.color = 'var(--plate)';
+  plateMat.color.set(getComputedStyle(probe).color || '#e2b585').multiplyScalar(0.72);
+  const dark = matchMedia('(prefers-color-scheme: dark)').matches && document.documentElement.dataset.theme !== 'light' || document.documentElement.dataset.theme === 'dark';
+  U.uSky.value.setRGB(dark ? 0.95 : 1.04, dark ? 0.92 : 1.02, dark ? 0.9 : 1.0);
+  U.uGround.value.setRGB(dark ? 0.58 : 0.68, dark ? 0.47 : 0.54, dark ? 0.41 : 0.46);
+}
+new MutationObserver(theme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', theme);
+
+// ---------- 导出 ----------
+let saver = null;
+async function save(name, data) {
+  if (saver) return saver.save({ filename: name, data });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(data); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+function report(p, ok) {
+  p.then(() => { msg.textContent = ok; }).catch(err => {
+    msg.textContent = err && err.code === 'declined' ? '已取消保存。' : '保存没有成功，请稍后再试。';
+  });
+}
+$('#dlGlb').addEventListener('click', () => {
+  msg.textContent = '正在生成 GLB…';
+  const root = HM.exportGroup({ cheek: S.cheek, quality: 1, outfit: S.outfit });
+  new THREE.GLTFExporter().parse(root, buf => {
+    const zip = new JSZip();
+    zip.file('hamster.glb', buf);
+    report(zip.generateAsync({ type: 'blob', compression: 'DEFLATE' }).then(b => save('hamster-3d.zip', b)), '已导出 hamster-3d.zip（内含 hamster.glb）。');
+  }, () => { msg.textContent = '导出失败。'; }, { binary: true });
+});
+$('#dlPng').addEventListener('click', () => {
+  renderer.render(scene, camera);
+  canvas.toBlob(b => { if (b) report(Promise.resolve(save('hamster.png', b)), '已保存透明背景 PNG。'); }, 'image/png');
+});
+
+(async () => {
+  if (!window.claude || !window.claude.use) return;
+  try { saver = await window.claude.use('downloads'); } catch (e) { saver = null; }
+  if (!saver) $('#exportGrp').hidden = true;
+})();
+
+theme();
+rebuild(touch ? 0.75 : 1);
+fit();
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
